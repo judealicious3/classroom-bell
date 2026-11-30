@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bell</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+    }
+    @keyframes ring {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(22deg); }
+      40% { transform: rotate(-18deg); }
+      60% { transform: rotate(12deg); }
+      80% { transform: rotate(-8deg); }
+    }
+    button {
+      cursor: pointer;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 20px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .bell-icon {
+      display: inline-block;
+      transform-origin: top center;
+    }
+    .ringing .bell-icon {
+      animation: ring 0.5s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <button id="bell-btn" type="button">
+    <span class="bell-icon">🔔</span> Ring Bell
+  </button>
+
+  <script>
+    const bellBtn = document.getElementById('bell-btn');
+    let audioCtx;
+
+    bellBtn.addEventListener('click', () => {
+      bellBtn.classList.remove('ringing');
+      void bellBtn.offsetWidth;
+      bellBtn.classList.add('ringing');
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+    });
+  </script>
+</body>
+</html>
